@@ -10,8 +10,9 @@ FILETYPE        VFT_DLL
     {
         BLOCK "040904B0"
         {
-            VALUE "FileDescription",  "Plugin"
+            VALUE "FileDescription",  "HudWeaponGroupsFix"
             VALUE "FileVersion",      "1.0"
+            VALUE "LegalCopyright",   "Copyright 2026 BC46"
             VALUE "ProductName",      "Freelancer"
             VALUE "ProductVersion",   "1, 0, 0, 0"
         }

@@ -1,23 +1,64 @@
 #include "utils.h"
-#include "Freelancer.h"
+#include "HudWeaponGroups.h"
+
+
+THud** tHudPtr;
+DWORD weaponGroupsVftableAddr;
+
+static THudWeaponGroups* GetHudWeaponGroups()
+{
+    THud* tHud = *tHudPtr;
+    if (!tHud)
+        return NULL;
+
+    for (INT32 i = 0; i < tHud->size; ++i)
+    {
+        if (*tHud->fList[i] == weaponGroupsVftableAddr)
+            return (THudWeaponGroups*) (((DWORD) tHud->fList[i]) - sizeof(THudWeaponGroups));
+    }
+
+    return NULL;
+}
 
 struct BatteryCountText : public FlUiElement
 {
-    int Transform_Hook(DWORD type, DWORD param1, DWORD param2);
+    // I set the return type of the hook function to void because
+    // FL doesn't check the return value and because it's more convenient this way.
+    void Transform_Hook(DWORD type, DWORD param1, DWORD param2);
 };
 
 // Hooks the code that initially changes the position of the battery count text
 // prior to starting the minimize animation. Here we want to do the same for the three WG buttons.
-int BatteryCountText::Transform_Hook(DWORD type, DWORD param1, DWORD param2)
+void BatteryCountText::Transform_Hook(DWORD type, DWORD param1, DWORD param2)
 {
-    // Call the original function
-    int result = Transform(type, param1, param2);
+    // Call the original function (change position)
+    Transform(type, param1, param2);
 
-    return result;
+    THudWeaponGroups* weaponGroups = GetHudWeaponGroups();
+    if (!weaponGroups)
+        return;
+
+    // Call the same function with the same params on all three WG buttons
+    for (int i = 0; i < WEAPON_GROUP_BUTTON_AMOUNT; ++i)
+    {
+        FlUiElement* wgButton = weaponGroups->fGroup[i];
+        if (wgButton)
+            wgButton->Transform(type, param1, param2);
+    }
 }
 
 void Init()
 {
+    DWORD hudFacilityHandle = (DWORD) GetModuleHandle("HudFacility.dll");
+    DWORD weaponGroupsHandle = (DWORD) GetModuleHandle("HudWeaponGroups.dll");
+    if (!hudFacilityHandle || !weaponGroupsHandle)
+        return;
+
+    #define HUD_FACILITY_THUD_OFFSET (0xDBAC)
+    #define THUD_WEAPON_GROUPS_VFTABLE_OFFSET (0x1995C)
+    tHudPtr = (THud**) (hudFacilityHandle + HUD_FACILITY_THUD_OFFSET);
+    weaponGroupsVftableAddr = weaponGroupsHandle + THUD_WEAPON_GROUPS_VFTABLE_OFFSET;
+
     #define SHIELD_BATTERY_BUTTON_MOVE_ADDR (0x4DD356)
     Hook(SHIELD_BATTERY_BUTTON_MOVE_ADDR, &BatteryCountText::Transform_Hook, 6);
 }
