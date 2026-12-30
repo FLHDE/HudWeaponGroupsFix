@@ -1,6 +1,6 @@
 # VC6 makefile
 
-PLUGIN_NAME = Plugin
+PLUGIN_NAME = HudWeaponGroupsFix
 
 CPP_FLAGS = /c /O2 /nologo /W3 /WX /LD /MD /DNDEBUG
 LD_FLAGS = /DLL /FILEALIGN:512 /NOLOGO /RELEASE
