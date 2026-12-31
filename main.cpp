@@ -55,7 +55,6 @@ void Init()
     if (!weaponGroupsHandle)
         return;
 
-    #define HUD_FACILITY_THUD_OFFSET (0xDBAC)
     #define THUD_WEAPON_GROUPS_INTERFACE_OFFSET (0x1995C)
     weaponGroupsInterfaceAddr = weaponGroupsHandle + THUD_WEAPON_GROUPS_INTERFACE_OFFSET;
 
