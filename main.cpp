@@ -1,17 +1,21 @@
 #include "utils.h"
 #include "Hud.h"
 
-DWORD weaponGroupsVftableAddr;
+DWORD weaponGroupsInterfaceAddr;
 
 static THudWeaponGroups* GetHudWeaponGroups()
 {
-    DWORD iHud;
+    DWORD iHud = NULL;
     _IHudFacility(iHud);
+
+    if (!iHud)
+        return NULL;
+
     THud* tHud = (THud*) (iHud - 0x18);
 
     for (INT32 i = 0; i < tHud->size; ++i)
     {
-        if (*tHud->fList[i] == weaponGroupsVftableAddr)
+        if (*tHud->fList[i] == weaponGroupsInterfaceAddr)
             return (THudWeaponGroups*) (((DWORD) tHud->fList[i]) - sizeof(THudWeaponGroups));
     }
 
@@ -53,7 +57,7 @@ void Init()
 
     #define HUD_FACILITY_THUD_OFFSET (0xDBAC)
     #define THUD_WEAPON_GROUPS_VFTABLE_OFFSET (0x1995C)
-    weaponGroupsVftableAddr = weaponGroupsHandle + THUD_WEAPON_GROUPS_VFTABLE_OFFSET;
+    weaponGroupsInterfaceAddr = weaponGroupsHandle + THUD_WEAPON_GROUPS_VFTABLE_OFFSET;
 
     #define SHIELD_BATTERY_BUTTON_MOVE_ADDR (0x4DD356)
     Hook(SHIELD_BATTERY_BUTTON_MOVE_ADDR, &BatteryCountText::Transform_Hook, 6);
