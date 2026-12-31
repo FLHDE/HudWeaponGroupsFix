@@ -4,7 +4,10 @@
 
 #define WEAPON_GROUP_BUTTON_AMOUNT 3
 
-// From Whiskas' HudWeaponGroups.dpr and Core.pas
+#define IMPORT __declspec(dllimport)
+#define STDCALL __stdcall
+
+// From Whiskas' HudWeaponGroups.dpr and Core.pas/HudFacility.pas
 struct THudWeaponGroups {
     BYTE x00[0xC];
     FlUiElement* fOwner; // 0xC
@@ -17,3 +20,5 @@ struct THud {
     PDWORD* fList; // 0xC
     INT32 size; // 0x10
 };
+
+EXTERN_C IMPORT void STDCALL _IHudFacility(DWORD& iHud);

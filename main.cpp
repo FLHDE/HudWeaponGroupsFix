@@ -1,15 +1,13 @@
 #include "utils.h"
-#include "HudWeaponGroups.h"
+#include "HudFacility.h"
 
-
-THud** tHudPtr;
 DWORD weaponGroupsVftableAddr;
 
 static THudWeaponGroups* GetHudWeaponGroups()
 {
-    THud* tHud = *tHudPtr;
-    if (!tHud)
-        return NULL;
+    DWORD iHud;
+    _IHudFacility(iHud);
+    THud* tHud = (THud*) (iHud - 0x18);
 
     for (INT32 i = 0; i < tHud->size; ++i)
     {
@@ -49,14 +47,12 @@ void BatteryCountText::Transform_Hook(DWORD type, DWORD param1, DWORD param2)
 
 void Init()
 {
-    DWORD hudFacilityHandle = (DWORD) GetModuleHandle("HudFacility.dll");
     DWORD weaponGroupsHandle = (DWORD) GetModuleHandle("HudWeaponGroups.dll");
-    if (!hudFacilityHandle || !weaponGroupsHandle)
+    if (!weaponGroupsHandle)
         return;
 
     #define HUD_FACILITY_THUD_OFFSET (0xDBAC)
     #define THUD_WEAPON_GROUPS_VFTABLE_OFFSET (0x1995C)
-    tHudPtr = (THud**) (hudFacilityHandle + HUD_FACILITY_THUD_OFFSET);
     weaponGroupsVftableAddr = weaponGroupsHandle + THUD_WEAPON_GROUPS_VFTABLE_OFFSET;
 
     #define SHIELD_BATTERY_BUTTON_MOVE_ADDR (0x4DD356)
