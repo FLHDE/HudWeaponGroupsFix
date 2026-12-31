@@ -1,5 +1,5 @@
 #include "utils.h"
-#include "HudFacility.h"
+#include "Hud.h"
 
 DWORD weaponGroupsVftableAddr;
 
